@@ -1172,3 +1172,21 @@ h1, h2, h3, h4 {
   .contact-grid { grid-template-columns: 0.9fr 1.1fr; gap: 2.5rem; }
   .footer-grid { grid-template-columns: 1.5fr 1fr 1fr 1.2fr; }
 }
+
+/* Honeypot & Live Sheet Price Pill */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-status.error {
+  color: #F87171;
+}
+
+.btn[disabled] {
+  opacity: 0.65;
+  cursor: wait;
+}

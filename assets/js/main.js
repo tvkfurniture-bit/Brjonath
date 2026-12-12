@@ -767,8 +767,9 @@
     }
 
   // Boot
-  applyTheme(state.theme);
+ applyTheme(state.theme);
   applySettings();
   renderTranslations();
   setupInteractions();
+  syncFromGoogleSheet();
 })();

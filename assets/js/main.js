@@ -97,6 +97,48 @@
     });
   }
 
+  async function syncFromGoogleSheet() {
+    const url = CFG.googleSheets && CFG.googleSheets.webAppUrl ? CFG.googleSheets.webAppUrl.trim() : "";
+    if (!url || !CFG.googleSheets.syncLiveContent) return;
+
+    try {
+      const res = await fetch(url, { method: "GET" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.ok) return;
+
+      // Apply live Settings tab overrides
+      if (data.settings) {
+        if (data.settings.emailAddress) CFG.settings.emailAddress = data.settings.emailAddress;
+        if (data.settings.businessHours) CFG.settings.businessHours = data.settings.businessHours;
+        if (data.settings.googleMapsUrl) CFG.settings.googleMapsUrl = data.settings.googleMapsUrl;
+        if (data.settings.phone) CFG.contact.phone = data.settings.phone;
+        if (data.settings.whatsapp) CFG.contact.whatsapp = data.settings.whatsapp;
+        applySettings();
+      }
+
+      // Apply live Menu tab items if active rows exist
+      if (Array.isArray(data.menu) && data.menu.length > 0) {
+        CFG.i18n.bn.offerings.items = data.menu.map((m) => ({
+          category: m.category,
+          title: m.title_bn,
+          desc: m.desc_bn,
+          bullets: m.price_label ? [m.price_label] : []
+        }));
+        CFG.i18n.en.offerings.items = data.menu.map((m) => ({
+          category: m.category,
+          title: m.title_en,
+          desc: m.desc_en,
+          bullets: m.price_label ? [m.price_label] : []
+        }));
+      }
+
+      renderTranslations();
+    } catch (_err) {
+      // Fail silently and keep business-config.js fallback intact
+    }
+  }
+
   function renderTranslations() {
     const dict = t();
     document.documentElement.lang = state.lang === "bn" ? "bn" : "en";

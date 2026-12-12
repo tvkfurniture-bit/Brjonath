@@ -1,0 +1,8 @@
+.firebase/
+.firebaserc
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+.env
+service-account*.json

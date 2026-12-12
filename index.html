@@ -378,6 +378,12 @@
           <h3 data-i18n="contact.formTitle">দ্রুত অর্ডার / এনকোয়ারি ফর্ম</h3>
           <p class="form-note" data-i18n="contact.staticNotice">নিরাপদ স্ট্যাটিক ওয়েবসাইট হওয়ায় ফর্মটি জমা দিলে আপনার তথ্য সহ সরাসরি WhatsApp চ্যাট খুলবে (অথবা কনফিগার করা থাকলে ইমেইল অপশন দেখাবে)।</p>
           <form id="enquiry-form" novalidate>
+            <!-- Anti-spam honeypot (hidden from human users) -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="customer-website">Website</label>
+              <input type="text" id="customer-website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
             <div class="form-group">
               <label for="customer-name" data-i18n="form.nameLabel">আপনার নাম *</label>
               <input type="text" id="customer-name" name="name" required autocomplete="name" placeholder="যেমন: অনির্বাণ চ্যাটার্জি">
@@ -399,7 +405,8 @@
               <span class="field-error" id="error-notes" role="alert"></span>
             </div>
             <div class="form-actions">
-              <button type="submit" class="btn btn-primary btn-block" data-i18n="form.submitWhatsapp">WhatsApp-এ এনকোয়ারি পাঠান</button>
+              <button type="submit" class="btn btn-primary btn-block" id="form-submit-btn" data-i18n="form.submitSheet">অর্ডার এনকোয়ারি পাঠান</button>
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-block" id="post-submit-wa" hidden data-i18n="form.openWhatsapp">WhatsApp-এও চ্যাট করুন</a>
               <button type="button" class="btn btn-outline btn-block" id="mailto-submit-btn" hidden data-i18n="form.submitEmail">ইমেইলে পাঠান</button>
             </div>
             <div class="form-status" id="form-status" role="status" aria-live="polite"></div>

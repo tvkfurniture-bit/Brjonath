@@ -5,6 +5,12 @@
  */
 window.BUSINESS_CONFIG = {
   identity: {
+    googleSheets: {
+    // Paste your deployed Google Apps Script Web App URL here:
+    webAppUrl: "",
+    // Set to true if you also want the "Menu" & "Settings" tabs to load live from Google Sheets
+    syncLiveContent: true
+  },
     name: "Bhojon",
     tagline: "Swade Gondhe Atulonio",
     yearEstablished: "2025",

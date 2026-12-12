@@ -682,10 +682,15 @@
     const mailBtn = document.getElementById("mailto-submit-btn");
 
     if (form) {
-      form.addEventListener("submit", (e) => {
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const data = validateForm();
         if (!data) return;
+
+        const submitBtn = document.getElementById("form-submit-btn");
+        const waFollowup = document.getElementById("post-submit-wa");
+        const hpInput = document.getElementById("customer-website");
+        const sheetUrl = CFG.googleSheets && CFG.googleSheets.webAppUrl ? CFG.googleSheets.webAppUrl.trim() : "";
 
         const msg = [
           `Hello ${CFG.identity.name},`,
@@ -694,24 +699,72 @@
           `Category: ${data.catVal}`,
           `Details: ${data.notesVal}`
         ].join("\n");
-
-        if (statusEl) statusEl.textContent = t().form.successWhatsapp;
         const waUrl = `https://wa.me/${CFG.contact.whatsapp}?text=${encodeURIComponent(msg)}`;
-        window.open(waUrl, "_blank", "noopener,noreferrer");
-      });
-    }
 
-    if (mailBtn) {
-      mailBtn.addEventListener("click", () => {
-        if (!CFG.settings.emailAddress) return;
-        const data = validateForm();
-        if (!data) return;
-        const subject = encodeURIComponent(`Order Enquiry — ${data.catVal}`);
-        const body = encodeURIComponent(`Name: ${data.nameVal}\nPhone: ${data.phoneVal}\nCategory: ${data.catVal}\nDetails: ${data.notesVal}`);
-        window.location.href = `mailto:${CFG.settings.emailAddress}?subject=${subject}&body=${body}`;
+        // If Google Apps Script URL is not configured yet, open WhatsApp directly
+        if (!sheetUrl) {
+          if (statusEl) {
+            statusEl.classList.remove("error");
+            statusEl.textContent = t().form.successWhatsapp;
+          }
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+          return;
+        }
+
+        // Submit to Google Sheet via Apps Script Web App
+        if (submitBtn) submitBtn.disabled = true;
+        if (statusEl) {
+          statusEl.classList.remove("error");
+          statusEl.textContent = state.lang === "bn" ? "আপনার এনকোয়ারি পাঠানো হচ্ছে..." : "Sending your enquiry...";
+        }
+
+        try {
+          // Use text/plain to avoid CORS preflight failures on Google Apps Script
+          const response = await fetch(sheetUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              name: data.nameVal,
+              phone: data.phoneVal,
+              category: data.catVal,
+              notes: data.notesVal,
+              lang: state.lang,
+              website: hpInput ? hpInput.value : ""
+            })
+          });
+
+          const result = await response.json();
+          if (!result || !result.ok) {
+            throw new Error(result && result.error ? result.error : "Submission failed");
+          }
+
+          if (statusEl) {
+            statusEl.classList.remove("error");
+            statusEl.textContent = state.lang === "bn"
+              ? "ধন্যবাদ! আপনার অর্ডার এনকোয়ারি সফলভাবে নথিভুক্ত হয়েছে। দ্রুত উত্তরের জন্য নিচে WhatsApp-এও মেসেজ করতে পারেন।"
+              : "Thank you! Your enquiry has been saved. You can also message us on WhatsApp below for a faster reply.";
+          }
+          if (waFollowup) {
+            waFollowup.href = waUrl;
+            waFollowup.hidden = false;
+          }
+          form.reset();
+        } catch (_err) {
+          if (statusEl) {
+            statusEl.classList.add("error");
+            statusEl.textContent = state.lang === "bn"
+              ? "দুঃখিত, ফর্ম সেভ করতে সমস্যা হয়েছে। অনুগ্রহ করে নিচের WhatsApp বাটনে ক্লিক করে সরাসরি অর্ডার পাঠান।"
+              : "Could not save right now. Please click the WhatsApp button below to send your enquiry directly.";
+          }
+          if (waFollowup) {
+            waFollowup.href = waUrl;
+            waFollowup.hidden = false;
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
       });
     }
-  }
 
   // Boot
   applyTheme(state.theme);
